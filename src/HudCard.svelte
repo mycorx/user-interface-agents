@@ -520,9 +520,7 @@
 {#snippet micButton()}
   <button
     type="button"
-    class="mic"
-    class:on={captureEnabled}
-    class:latched={captureEnabled && !holding}
+    class={['mic', { on: captureEnabled, latched: captureEnabled && !holding }]}
     aria-pressed={captureEnabled}
     aria-label={captureEnabled ? 'Mute microphone' : 'Unmute microphone'}
     title="Click to toggle listening; press and hold to talk"
@@ -547,16 +545,16 @@
      button or input keep its own click. A bare attribute would only work on
      the exact element clicked, and never on SVG, which the script skips as
      not an HTMLElement — which is why the compact wave was never a handle. -->
-<div class="hud" class:mini data-tauri-drag-region={mini ? 'deep' : undefined}>
+<div class={['hud', { mini }]} data-tauri-drag-region={mini ? 'deep' : undefined}>
   <div class="hud-top" data-tauri-drag-region="deep">
     {#if !mini}
-      <span class="hud-status" class:speaking={status === 'Speaking'}>
+      <span class={['hud-status', { speaking: status === 'Speaking' }]}>
         <!-- `muted` is the mic being off, `deaf` is the session having no
              connection to send it to. Both mean "not being heard", so both
              stop the dot reading live; they are told apart because only one
              of them is the user's own doing and only one of them clears
              itself. -->
-        <span class="dot" class:muted={!captureEnabled} class:deaf={!hearing && captureEnabled}></span>
+        <span class={['dot', { muted: !captureEnabled, deaf: !hearing && captureEnabled }]}></span>
         {statusLabel}
         <!-- The model id used to be a permanent badge on the control row.
              It is reference information — chosen in Settings, unchangeable
@@ -694,7 +692,7 @@
            height. Both are positioned against this column rather than flowing
            inside it, because they answer to different things: the avatar to
            the slot's centre, the mic to the input's top edge. -->
-      <div class="hud-leftcol" class:no-avatar={!avatarPath}>
+      <div class={['hud-leftcol', { 'no-avatar': !avatarPath }]}>
         {#if avatarPath}
           <!-- Frame and image are separate elements: the frame draws the rim
                and shadows, the image sits under them. One element cannot do
@@ -711,8 +709,7 @@
     <div class="hud-slot-content">
       {#if showWave}
         <svg
-          class="hud-wave"
-          class:live
+          class={['hud-wave', { live }]}
           viewBox="0 0 {VB_W} {VB_H}"
           preserveAspectRatio="none"
           aria-hidden="true"
@@ -738,8 +735,7 @@
                exactly the users most likely to have some. -->
           <button
             type="button"
-            class="hud-io-log"
-            class:empty={lines.length === 0}
+            class={['hud-io-log', { empty: lines.length === 0 }]}
             bind:this={logEl}
             title="Open the full conversation"
             aria-label="Open the full conversation"

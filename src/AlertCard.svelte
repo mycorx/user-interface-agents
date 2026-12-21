@@ -200,9 +200,7 @@
 
 <span id="open-hint" class="sr-only">Opens the assistant</span>
 <div
-  class="stack"
-  class:light-mode={lightMode}
-  class:glass-wash={glassWash}
+  class={['stack', { 'light-mode': lightMode, 'glass-wash': glassWash }]}
   style="--accent: {accent}"
   bind:this={stack}
 >
@@ -231,8 +229,7 @@
         {#if alert.action}
           <button
             type="button"
-            class="primary"
-            class:hover={pointedButton === `${alert.card_id}-action`}
+            class={['primary', { hover: pointedButton === `${alert.card_id}-action` }]}
             data-hover-id="{alert.card_id}-action"
             onclick={() => runAction(alert)}
           >
@@ -242,8 +239,7 @@
         {/if}
         <button
           type="button"
-          class="dismiss"
-          class:hover={pointedButton === `${alert.card_id}-dismiss`}
+          class={['dismiss', { hover: pointedButton === `${alert.card_id}-dismiss` }]}
           data-hover-id="{alert.card_id}-dismiss"
           onclick={() => dismiss(alert.card_id)}
         >

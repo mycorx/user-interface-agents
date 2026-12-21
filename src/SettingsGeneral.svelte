@@ -333,14 +333,13 @@
       <div class="update-row">
         <div class="update-status">
           <p class="update-version">Version {currentVersion}</p>
-          <p class="hint" class:update-failed={update.status === 'failed' || installError}>
+          <p class={['hint', { 'update-failed': update.status === 'failed' || installError }]}>
             {installError || describeUpdate(update)}
           </p>
         </div>
         <button
           type="button"
-          class="choice"
-          class:primary={update.status === 'available'}
+          class={['choice', { primary: update.status === 'available' }]}
           onclick={update.status === 'available' ? installNow : checkNow}
           disabled={updateBusy}
         >

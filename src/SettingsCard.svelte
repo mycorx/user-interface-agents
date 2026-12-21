@@ -184,7 +184,7 @@
         type="button"
         role="tab"
         aria-selected={activeTab === tab.id}
-        class:active={activeTab === tab.id}
+        class={{ active: activeTab === tab.id }}
         onclick={() => (activeTab = tab.id)}
         bind:this={tabEls[i]}
       >
