@@ -13,7 +13,7 @@ How to write code in this repository: a Rust workspace (edition 2024) behind a T
 
 ## SOLID, DRY and YAGNI
 
-- One crate or module has one job. `uia-core` holds ports, the conversation state machine and audio primitives, and must stay free of I/O and platform crates (`scripts/check-core-deps.sh` enforces it). Adapters (`uia-audio`, `uia-openai`, `uia-nova`, `uia-foundry`, `uia-mcp`) implement those ports; `uia-app` wires them. If shared logic is needed by two adapters, move it to `uia-core` or `uia-engine-contract` rather than adding another adapter-to-adapter dependency.
+- One crate or module has one job. `uia-core` holds ports, the conversation state machine and audio primitives, and must stay free of I/O and platform crates (`scripts/check-core-deps.sh` enforces it). Adapters (`uia-audio`, `uia-openai`, `uia-nova`, `uia-foundry`, `uia-mcp`) implement those ports; `uia-app` wires them. The engine adapters never depend on each other (`scripts/check-adapter-deps.sh`): shared code goes in `uia-core`, `uia-engine-contract` or `uia-realtime` (the OpenAI Realtime protocol that `uia-openai` and `uia-foundry` both speak).
 - Prefer optional arguments and new methods over changing existing signatures. Inject collaborators rather than building them inside.
 - Extract a helper the second time the same logic appears. Search the workspace before writing anything new.
 - Cut speculative features. If you deliberately bend a principle, say so in the PR description.
@@ -67,7 +67,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test --workspace
 cargo test -p uia-core <name>                       # scope to one crate or test
 cargo clippy -p uia-app --features desktop --all-targets -- -D warnings   # needs pnpm build first
-./scripts/check-core-deps.sh && ./scripts/check-ipc-event-names.sh && ./scripts/check-copyright-headers.sh && ./scripts/check-os-aec-defaults.sh
+./scripts/check-core-deps.sh && ./scripts/check-adapter-deps.sh && ./scripts/check-ipc-event-names.sh && ./scripts/check-copyright-headers.sh && ./scripts/check-os-aec-defaults.sh
 ./scripts/tests/release/run-release-tests.sh        # release tooling
 ./scripts/gen-notice.sh --check                     # NOTICE.txt covers every dependency
 ```

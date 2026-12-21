@@ -334,7 +334,7 @@ fn percentile(sorted: &[Duration], p: f64) -> Duration {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "needs OPENAI_API_KEY and network"]
 async fn the_rotation_gap_mid_conversation() {
-    let api_key = uia_openai::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
+    let api_key = uia_realtime::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
 
     // Real personas, not toy strings: the composed prompt's length is part of
     // what the reconnect has to carry, and the fixture is the one Task 1 wrote.

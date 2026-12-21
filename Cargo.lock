@@ -6983,6 +6983,7 @@ dependencies = [
  "uia-mcp",
  "uia-nova",
  "uia-openai",
+ "uia-realtime",
  "url",
  "windows 0.101.0",
 ]
@@ -7042,7 +7043,7 @@ dependencies = [
  "uia-audio",
  "uia-core",
  "uia-engine-contract",
- "uia-openai",
+ "uia-realtime",
  "webrtc",
 ]
 
@@ -7102,7 +7103,19 @@ dependencies = [
  "uia-core",
  "uia-engine-contract",
  "uia-mcp",
+ "uia-realtime",
  "webrtc",
+]
+
+[[package]]
+name = "uia-realtime"
+version = "0.1.0"
+dependencies = [
+ "reqwest 0.13.5",
+ "serde_json",
+ "tracing",
+ "uia-core",
+ "uia-mcp",
 ]
 
 [[package]]

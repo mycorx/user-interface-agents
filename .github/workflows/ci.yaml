@@ -50,6 +50,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpipewire-0.3-dev clang libclang-dev pkg-config
       - run: ./scripts/check-core-deps.sh
+      - run: ./scripts/check-adapter-deps.sh
       - run: ./scripts/check-webrtc-lockfile-pins.sh
       - run: ./scripts/check-ipc-event-names.sh
       - run: ./scripts/check-copyright-headers.sh

@@ -11,6 +11,7 @@ publish.workspace = true
 tracing = "0.1.45"
 uia-core = { path = "../uia-core" }
 uia-mcp = { path = "../uia-mcp" }
+uia-realtime = { path = "../uia-realtime" }
 # `default-features = false` drops the `cpal-io` feature: this crate imports
 # only `uia_audio::codec::OpusCodec` and never opens a device, so the cpal
 # device stack has no business in its dependency graph.

@@ -74,6 +74,7 @@ uia-core = { path = "../uia-core" }
 uia-mcp = { path = "../uia-mcp" }
 uia-nova = { path = "../uia-nova" }
 uia-openai = { path = "../uia-openai" }
+uia-realtime = { path = "../uia-realtime" }
 uia-foundry = { path = "../uia-foundry" }
 serde.workspace = true
 serde_json.workspace = true
