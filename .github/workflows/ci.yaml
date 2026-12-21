@@ -105,6 +105,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+      # `--with-deps` runs `apt-get update`, which aborts if any source is
+      # unreachable; the runner image's Microsoft repo answered 403 and failed the
+      # job. Nothing here needs it, so drop it first.
+      - run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
       # The headless shell is the smallest Chromium build and all these tests need.
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm run test:e2e
