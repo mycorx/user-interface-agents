@@ -1,6 +1,6 @@
 [package]
 name = "uia-app"
-version = "0.4.2"
+version = "0.4.3"
 edition.workspace = true
 rust-version.workspace = true
 authors.workspace = true
@@ -138,7 +138,7 @@ tauri-plugin-opener = { version = "2.7.3", optional = true }
 # Checks the GitHub release feed (latest.json), verifies the minisign
 # signature against the public key in tauri.conf.json, and installs.
 # Needs >= 2.10 to install .deb updates; on the 2.13 line to match tauri 2.12.
-tauri-plugin-updater = { version = "2.13", optional = true }
+tauri-plugin-updater = { version = "2.14.1", optional = true }
 
 # Makes Windows-native echo cancellation the default on Windows, with no
 # `--features` flag for anyone to remember — including `pnpm run tauri dev` and
