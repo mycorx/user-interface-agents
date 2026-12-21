@@ -12,6 +12,8 @@ spikes/
 
 # Svelte/Vite frontend (crates/uia-app's WebView).
 node_modules/
+test-results/
+playwright-report/
 dist/
 pnpm-debug.log*
 

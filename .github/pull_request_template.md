@@ -28,7 +28,7 @@ only if the label is semver:uia-app:none. -->
 ## Checklist
 
 - [ ] Failing test written first (n/a for docs-only)
-- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --workspace` pass (plus `pnpm run check` if `src/` changed)
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --workspace` pass (plus `pnpm run check` and `pnpm run test:e2e` if `src/` changed)
 - [ ] `NOTICE.txt` regenerated if a dependency changed
 - [ ] Audio, HUD or Tauri changes: walked through the matching checklist in `docs/`, or said here that they were not
 - [ ] Exactly one `semver:uia-app:*` label added

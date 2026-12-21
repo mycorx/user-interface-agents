@@ -28,6 +28,8 @@ class FirstCodeFileTests(unittest.TestCase):
             "NOTICE.txt",
             "LICENSES/MIT.txt",
             "uia.example.toml",
+            "e2e/app.spec.ts",
+            "playwright.config.ts",
         ):
             self.assertEqual(self.hit(f), f)
 

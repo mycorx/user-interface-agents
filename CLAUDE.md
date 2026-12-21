@@ -9,7 +9,7 @@ How to write code in this repository: a Rust workspace (edition 2024) behind a T
 - Write the failing test first, run it, and watch it fail for the right reason. Then write the minimum code to pass, then refactor with the tests green. A bug fix starts with a test that reproduces the bug.
 - One-line tactical edits (a version, a string constant) don't need the full ceremony. When in doubt, do the ceremony.
 - Rust tests live next to the code (`#[cfg(test)]`) and in each crate's `tests/`. The release and CLA scripts are tested under `scripts/tests/`. Nothing calls a real provider (OpenAI, Bedrock, Azure AI Foundry) or a real MCP server, and no test needs an audio device: inject the engine, transport and audio port, and use fakes. CI runs on machines with no sound card.
-- The Svelte side has no unit tests; `pnpm run check` (svelte-check) is its gate, so keep logic in Rust where it can be tested.
+- The Svelte UI is covered by Playwright smoke tests in `e2e/`, which run the built pages in Chromium with Tauri's IPC mocked (`e2e/tauri-mock.ts`; nothing real is called). They prove the UI, not the Rust backend or the real WebView. `pnpm run check` (svelte-check) is the type gate. Keep logic in Rust where it can be unit-tested, and add an e2e test when you change what a card shows or does.
 
 ## SOLID, DRY and YAGNI
 
@@ -61,6 +61,7 @@ A WSL2 sandbox has no audio device or display. Say so when a change to audio, th
 pnpm install --frozen-lockfile
 pnpm run tauri dev                                  # desktop app (needs uia.toml; not in WSL2)
 pnpm run check                                      # svelte-check
+pnpm run test:e2e                                   # Playwright UI smoke tests (builds first)
 pnpm build                                          # Vite build into dist/
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
