@@ -324,7 +324,7 @@
   <div class="field">
     <div class="field-header">
       <label for={field.account}>{field.label}</label>
-      <span class="status" class:configured={field.status === true}>
+      <span class={['status', { configured: field.status === true }]}>
         {field.status === null ? 'Checking…' : field.status ? 'Configured' : 'Not configured'}
       </span>
     </div>
@@ -360,7 +360,7 @@
     onclick={() => toggle(provider)}
   >
     <h2>{title}</h2>
-    <svg class="chevron" class:open={expanded[provider]} viewBox="0 0 24 24" aria-hidden="true">
+    <svg class={['chevron', { open: expanded[provider] }]} viewBox="0 0 24 24" aria-hidden="true">
       <polyline points="9 6 15 12 9 18" />
     </svg>
   </button>

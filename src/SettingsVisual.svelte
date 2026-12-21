@@ -90,7 +90,7 @@
       type="button"
       role="radio"
       aria-checked={theme === 'dark'}
-      class:active={theme === 'dark'}
+      class={{ active: theme === 'dark' }}
       onclick={() => setTheme('dark')}
     >
       Dark
@@ -99,7 +99,7 @@
       type="button"
       role="radio"
       aria-checked={theme === 'light'}
-      class:active={theme === 'light'}
+      class={{ active: theme === 'light' }}
       onclick={() => setTheme('light')}
     >
       Light
@@ -116,8 +116,7 @@
         role="radio"
         aria-checked={accent === swatch}
         aria-label={swatch}
-        class="swatch"
-        class:active={accent === swatch}
+        class={['swatch', { active: accent === swatch }]}
         style="--swatch: {swatch}"
         onclick={() => setAccent(swatch)}
       ></button>
@@ -132,7 +131,7 @@
       type="button"
       role="radio"
       aria-checked={glassTint === 'rim'}
-      class:active={glassTint === 'rim'}
+      class={{ active: glassTint === 'rim' }}
       onclick={() => setGlassTint('rim')}
     >
       Rim
@@ -141,7 +140,7 @@
       type="button"
       role="radio"
       aria-checked={glassTint === 'wash'}
-      class:active={glassTint === 'wash'}
+      class={{ active: glassTint === 'wash' }}
       onclick={() => setGlassTint('wash')}
     >
       Full wash

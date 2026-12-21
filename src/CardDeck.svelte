@@ -345,13 +345,11 @@
 </script>
 
 <div
-  class="deck"
-  class:light-mode={lightMode}
-  class:glass-wash={glassWash}
+  class={['deck', { 'light-mode': lightMode, 'glass-wash': glassWash }]}
   style="--card-radius: {cardRadius}px; --accent: {accent}"
 >
   {#each layers as layer (layer.kind)}
-    <div class="card-shell" class:jumpable={layer.jumpable} style={layer.shellStyle}>
+    <div class={['card-shell', { jumpable: layer.jumpable }]} style={layer.shellStyle}>
       {#if layer.jumpable}
         <button
           type="button"

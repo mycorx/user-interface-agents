@@ -710,7 +710,7 @@
         </thead>
         <tbody>
           {#each rows as row (row.kind + ':' + row.name)}
-            {@const status = statusFor(row)}
+            {const status = $derived(statusFor(row))}
             <tr>
               <td class="col-enabled">
                 {#if row.kind === 'local'}
@@ -757,7 +757,7 @@
                   onclick={() => toggleDetails(row)}
                 >
                   Details
-                  <svg class="chev" class:open={expanded === row.name} viewBox="0 0 24 24" aria-hidden="true">
+                  <svg class={['chev', { open: expanded === row.name }]} viewBox="0 0 24 24" aria-hidden="true">
                     <polyline points="9 6 15 12 9 18" />
                   </svg>
                 </button>
@@ -773,7 +773,7 @@
             </tr>
 
             {#if alerts[row.name]}
-              {@const a = alerts[row.name]}
+              {const a = $derived(alerts[row.name])}
               <tr class="alerts-row">
                 <td colspan="4">
                   <label class="alert-toggle">
@@ -857,7 +857,7 @@
                       {localDetails[row.name]}
                     </p>
                   {:else}
-                    {@const d = localDetails[row.name] as LocalServerDetails}
+                    {const d = $derived(localDetails[row.name] as LocalServerDetails)}
                     <dl class="details">
                       <dt>Version</dt>
                       <dd>{d.version ?? 'none declared'}</dd>
@@ -877,10 +877,10 @@
                       would run now.
                     </p>
                     {#if Array.isArray(configFields[row.name]) && (configFields[row.name] as ConfigField[]).length > 0}
-                      {@const cfgFields = configFields[row.name] as ConfigField[]}
+                      {const cfgFields = $derived(configFields[row.name] as ConfigField[])}
                       <p class="declaration-head"><strong>Configuration</strong></p>
                       {#each cfgFields as f (f.key)}
-                        {@const inputId = `cfg-${row.name}-${f.key}`}
+                        {const inputId = $derived(`cfg-${row.name}-${f.key}`)}
                         <div class="field">
                           <label for={inputId}>{f.title}{f.required ? ' *' : ''}</label>
                           {#if isToggleField(f)}
