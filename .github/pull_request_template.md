@@ -20,3 +20,15 @@ only if the label is semver:uia-app:none. -->
 ## Notes for reviewers (optional)
 
 <!-- Where to start, review order for larger PRs, and what feedback you want. -->
+
+## Rules bent (optional)
+
+<!-- Any SOLID/DRY/TDD/YAGNI principle bent on purpose, and why. Delete if none. -->
+
+## Checklist
+
+- [ ] Failing test written first (n/a for docs-only)
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test --workspace` pass (plus `pnpm run check` if `src/` changed)
+- [ ] `NOTICE.txt` regenerated if a dependency changed
+- [ ] Audio, HUD or Tauri changes: walked through the matching checklist in `docs/`, or said here that they were not
+- [ ] Exactly one `semver:uia-app:*` label added
