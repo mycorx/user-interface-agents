@@ -31,6 +31,23 @@ def sections(body: str) -> dict:
     return out
 
 
+# A squash merge uses the PR title as the commit message, so the title is what
+# decides whether history follows Conventional Commits (see CLAUDE.md).
+_TITLE = re.compile(
+    r"^(feat|fix|docs|chore|ci|refactor|test|perf|build|style|revert)(\([^()\s]+\))?!?: \S"
+)
+
+
+def check_title(title: str) -> list:
+    if _TITLE.match(title or ""):
+        return []
+    return [
+        f"the PR title {title!r} is not a Conventional Commit; start it with a type and a colon, "
+        "for example 'feat: ...', 'fix(hud): ...', 'docs: ...', 'chore(deps): ...' "
+        "(also ci, refactor, test, perf, build, style, revert). Edit the title and this check re-runs"
+    ]
+
+
 def check_body(body: str, requires_release_note: bool) -> list:
     found = sections(body)
     errors = []

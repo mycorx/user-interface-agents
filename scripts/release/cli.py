@@ -104,6 +104,14 @@ def _pr_inputs(a):
 # --- commands ----------------------------------------------------------------
 
 
+def _pr_title(a):
+    """The PR title from the event payload, or --title; None means "not known, skip"."""
+    if a.event:
+        pr = json.loads(Path(a.event).read_text()).get("pull_request") or {}
+        return pr.get("title")
+    return a.title
+
+
 def cmd_check_pr(a) -> int:
     # The registry comes from the BASE checkout: a PR must not be able to
     # redefine what it is judged against. Only data is read from the head.
@@ -124,6 +132,7 @@ def cmd_check_pr(a) -> int:
         base_versions=base_versions,
         head_versions=head_versions,
         sync_errors=sync_errors,
+        title=_pr_title(a),
     )
     if errors:
         print("release-check failed:\n" + "\n".join(f"  - {e}" for e in errors))
@@ -340,6 +349,7 @@ def _parser() -> argparse.ArgumentParser:
         s.add_argument("--changed-files", help="file listing the PR's changed paths")
         s.add_argument("--author", default="")
         s.add_argument("--body-file")
+        s.add_argument("--title")
 
     s = sub.add_parser("check-pr")
     pr_args(s)

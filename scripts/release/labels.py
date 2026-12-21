@@ -10,6 +10,11 @@ PREFIX = "semver:"
 # changed, so it is exempt from the "code changed, so not `none`" rule.
 RENOVATE_LOGINS = frozenset({"renovate[bot]"})
 
+# Accounts whose PR titles are generated ("Update dependency ...") and so are not
+# held to the Conventional Commit rule. An explicit list, not a "[bot]" suffix:
+# a newly installed app should have to be added here on purpose.
+TITLE_EXEMPT_LOGINS = RENOVATE_LOGINS | {"aikido-autofix[bot]"}
+
 
 def parse_labels(labels, registry):
     """({component name: bump}, [errors]) from the semver:* labels."""

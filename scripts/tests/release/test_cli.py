@@ -124,6 +124,21 @@ class EventInputTests(unittest.TestCase):
         self.assertEqual(run("bump", *argv)[0], 0)
         self.assertEqual(run("check-pr", *argv)[0], 0)
 
+    def test_the_title_comes_from_the_event_payload(self):
+        base, head = make_repo("0.1.2"), make_repo("0.1.2")
+        tmp = Path(tempfile.mkdtemp())
+        files = write(tmp / "files", "docs/RELEASE.md\n")
+        def event(title):
+            return write(tmp / "event.json", json.dumps({"pull_request": {
+                "number": 7, "user": {"login": "alice"}, "body": GOOD_BODY, "title": title,
+                "labels": [{"name": "semver:uia-app:none"}],
+            }}))
+        argv = lambda ev: ["--root", str(head), "--base-root", str(base), "--event", ev, "--changed-files", files]
+        code, out, _ = run("check-pr", *argv(event("Update docs")))
+        self.assertEqual(code, 1)
+        self.assertIn("Conventional Commit", out)
+        self.assertEqual(run("check-pr", *argv(event("docs: update the release doc")))[0], 0)
+
     def test_no_files_and_no_event_is_an_error(self):
         base = make_repo()
         code, _, err = run("check-pr", "--root", str(base), "--base-root", str(base), "--label", "x")

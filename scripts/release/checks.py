@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from . import labels as labels_mod
 from . import prbody
-from .labels import RENOVATE_LOGINS
+from .labels import RENOVATE_LOGINS, TITLE_EXEMPT_LOGINS
 
 BUMP_HINT = (
     "run `python3 scripts/release bump --root . --base-root <checkout of the base branch> "
@@ -12,7 +12,7 @@ BUMP_HINT = (
 )
 
 
-def check_pr(*, registry, labels, changed_files, author, body, base_versions, head_versions, sync_errors):
+def check_pr(*, registry, labels, changed_files, author, body, base_versions, head_versions, sync_errors, title=None):
     is_renovate = author in RENOVATE_LOGINS
     chosen, errors = labels_mod.check_labels(registry, labels, changed_files, is_renovate)
     if not errors:
@@ -28,6 +28,8 @@ def check_pr(*, registry, labels, changed_files, author, body, base_versions, he
                     f"({base_versions[name]} + {chosen.get(name, 'none')}); {BUMP_HINT}"
                 )
     errors += sync_errors
+    if title is not None and author not in TITLE_EXEMPT_LOGINS:
+        errors += prbody.check_title(title)
     if not is_renovate:
         errors += prbody.check_body(
             body, requires_release_note=any(b != "none" for b in chosen.values())
