@@ -170,6 +170,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Sendrecv Opus audio: WebRTC carries Opus on the wire, never raw PCM.
     let ssrc = rand::random::<u32>();
     let track: Arc<TrackLocalStaticSample> = Arc::new(TrackLocalStaticSample::new(
+        std::time::Instant::now(),
         MediaStreamTrack::new(
             "uia-probe-stream".to_owned(),
             "uia-probe-audio".to_owned(),
