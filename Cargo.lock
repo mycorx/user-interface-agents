@@ -6948,7 +6948,7 @@ dependencies = [
 
 [[package]]
 name = "uia-app"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "async-trait",
  "axum",
