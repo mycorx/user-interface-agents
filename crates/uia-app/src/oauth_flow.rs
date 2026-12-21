@@ -113,7 +113,7 @@ impl DeepLinkListener {
     /// fails it with `Malformed`. Falling straight through to "dropped
     /// silently" there would resurrect a real bug this module used to
     /// describe as fixed: without ever waking the waiter, that sign-in would
-    /// sit until `main.rs`'s `OAUTH_BROWSER_TIMEOUT` (five minutes) reaps it,
+    /// sit until `commands/mcp_remote.rs`'s `OAUTH_BROWSER_TIMEOUT` (five minutes) reaps it,
     /// instead of failing right away with a clear denial. So `Malformed`
     /// falls back to this method's own raw-URL `state` extraction — the
     /// same parse this method used exclusively before this integration —
