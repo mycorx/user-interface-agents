@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-tracing = "0.1.44"
+tracing = "0.1.45"
 uia-core = { path = "../uia-core" }
 uia-mcp = { path = "../uia-mcp" }
 # `default-features = false` drops the `cpal-io` feature: this crate imports
@@ -29,7 +29,7 @@ rand = "0.10"
 bytes = "1"
 
 [dev-dependencies]
-tokio = { version = "1.53.2", features = ["full", "test-util"] }
+tokio = { version = "1.55.0", features = ["full", "test-util"] }
 # The live audio test synthesises real speech to send, because OpenAI's server
 # VAD will not treat a synthetic tone as speech. Integration tests do not
 # inherit the crate's own dependencies, so these are repeated here.

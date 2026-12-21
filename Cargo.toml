@@ -31,6 +31,6 @@ publish = false
 [workspace.dependencies]
 async-trait = "0.1.92"
 thiserror = "2.0.21"
-tokio = { version = "1.53.2", features = ["sync", "time", "macros", "rt"] }
+tokio = { version = "1.55.0", features = ["sync", "time", "macros", "rt"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
