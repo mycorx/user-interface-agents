@@ -26,7 +26,7 @@
     tools: DeclaredTool[];
   };
 
-  // Mirrors `main.rs`'s `PreviewOutcome`, `#[serde(tag = "kind")]` over a
+  // Mirrors `commands/mcp_remote.rs`'s `PreviewOutcome`, `#[serde(tag = "kind")]` over a
   // newtype `Connected(RemoteServerSummary)` variant and a
   // `NeedsAuthorization { authorize_url }` struct variant — so a `Connected`
   // value serializes as `{ kind: "Connected", ...RemoteServerSummary fields
@@ -152,7 +152,7 @@
   // retry, triggered by the user rather than polled automatically. Polling
   // was considered and rejected: every `NeedsAuthorization` response spawns
   // a fresh, non-deduplicated background wait and a fresh browser tab
-  // (`main.rs`'s `complete_oauth_sign_in` — a known, deliberately deferred
+  // (`commands/mcp_remote.rs`'s `complete_oauth_sign_in` — a known, deliberately deferred
   // gap from Task 7), so an automatic timer would multiply that, not just
   // poll harmlessly. A manual button keeps the number of spawned sessions
   // equal to the number of times the user actually asked.
@@ -239,7 +239,7 @@
       .catch((e) => console.error('list_mcp_remote_servers invoke() failed:', e));
   }
 
-  // The background OAuth exchange (`main.rs`'s `complete_oauth_sign_in`) has
+  // The background OAuth exchange (`commands/mcp_remote.rs`'s `complete_oauth_sign_in`) has
   // no caller left to report back to by the time it succeeds or fails — the
   // command that started it already returned `NeedsAuthorization` long
   // before this fires. Without this listener a failure there (a locked

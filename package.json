@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "tauri": "tauri",
-    "kill-orphans": "node ./scripts/kill-dev-orphans.mjs"
+    "kill-orphans": "node ./scripts/kill-dev-orphans.mjs",
+    "test:e2e": "pnpm run build && playwright test"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",
@@ -22,6 +23,7 @@
     "@tauri-apps/plugin-process": "^2.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@sveltejs/ts-content-mapper": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.1",

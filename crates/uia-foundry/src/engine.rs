@@ -17,10 +17,10 @@
 //! response shape are byte-for-byte the same GA protocol — Microsoft's
 //! migration guide says as much ("GA protocol and message format are only
 //! supported in the SDKs provided by OpenAI") and the live run proved it: no
-//! translation layer was needed between `uia_openai::protocol`'s event
+//! translation layer was needed between `uia_realtime::protocol`'s event
 //! parsing and what a real Foundry resource actually sent. Everything past
 //! the connection itself reuses that module and
-//! `uia_openai::creds::parse_client_secret` rather than re-deriving an
+//! `uia_realtime::creds::parse_client_secret` rather than re-deriving an
 //! identical state machine.
 //!
 //! Call sequence mirrors `uia_openai::engine::OpenAiEngine::connect`
@@ -45,8 +45,8 @@ use uia_core::engine::{
     EngineError, EngineEvent, EngineId, S2sEngine, SessionConfig, TextTurnSupport, ToolCallId,
 };
 use uia_core::tools::ToolResult;
-use uia_openai::creds::parse_client_secret;
-use uia_openai::protocol::{
+use uia_realtime::creds::parse_client_secret;
+use uia_realtime::protocol::{
     HandshakeCapability, ToolNames, memory_item_events, parse_server_event,
     session_update_for_deployment, text_turn_event,
 };
@@ -94,7 +94,7 @@ fn is_silence(pcm: &[i16]) -> bool {
 
 /// `POST {endpoint}/openai/v1/realtime/client_secrets` with an `api-key`
 /// header — the long-lived key's only use. Reuses
-/// `uia_openai::creds::parse_client_secret` for the response body since
+/// `uia_realtime::creds::parse_client_secret` for the response body since
 /// both providers return `{"value": "..."}` (verified: Microsoft's own
 /// sample token service reads `data.get('value', '')` from this exact
 /// endpoint).
@@ -578,7 +578,7 @@ impl S2sEngine for FoundryEngine {
 
     async fn send_text(&mut self, text: &str) -> Result<(), EngineError> {
         // Byte-for-byte the same GA schema as OpenAI's own — see this
-        // module's header note — so this reuses `uia_openai::protocol`
+        // module's header note — so this reuses `uia_realtime::protocol`
         // rather than re-deriving an identical event.
         self.send_json(text_turn_event(text)).await?;
         self.send_json(serde_json::json!({"type": "response.create"}))
@@ -690,7 +690,7 @@ mod tests {
     #[test]
     fn foundry_runs_the_same_parser_as_openai_not_a_copy() {
         // The parser and the shared cell both come from
-        // `uia_openai::protocol` - this wrapper duplicates WebRTC, never
+        // `uia_realtime::protocol` - this wrapper duplicates WebRTC, never
         // the protocol (FD4). Asserted structurally so a future copy-paste
         // into this crate fails a test rather than drifting quietly.
         let raw = r#"{"type":"session.created","session":{"modalities":["audio"]}}"#;
@@ -698,7 +698,7 @@ mod tests {
         e.capability.observe(raw);
         assert_eq!(
             e.text_turn_support(),
-            uia_openai::protocol::text_turn_support_from_session_created(
+            uia_realtime::protocol::text_turn_support_from_session_created(
                 &serde_json::from_str::<serde_json::Value>(raw).unwrap()
             )
         );

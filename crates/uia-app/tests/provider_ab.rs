@@ -291,7 +291,7 @@ fn summarise(label: &str, runs: &[Exchange]) {
 }
 
 async fn run_openai(model: &str, label: &str) {
-    let key = uia_openai::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
+    let key = uia_realtime::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
     let mut runs = Vec::new();
     for (prompt, city) in TOOL_PROMPTS {
         let speech = synthesize(&key, prompt).await;
@@ -326,7 +326,7 @@ async fn openai_full_provider_ab() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "live A/B: needs OPENAI_API_KEY, AWS credentials and network"]
 async fn nova_provider_ab() {
-    let key = uia_openai::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
+    let key = uia_realtime::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
     let region = uia_nova::NovaEngine::DEFAULT_REGION;
     let access_key_id = std::env::var("AWS_ACCESS_KEY_ID").expect("no AWS_ACCESS_KEY_ID");
     let secret_access_key =
@@ -351,7 +351,7 @@ async fn nova_provider_ab() {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "live A/B: needs AZURE_AI_FOUNDRY_ENDPOINT / AZURE_AI_FOUNDRY_API_KEY / AZURE_AI_FOUNDRY_DEPLOYMENT, and OPENAI_API_KEY to synthesise driving speech"]
 async fn foundry_provider_ab() {
-    let openai_key = uia_openai::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
+    let openai_key = uia_realtime::creds::resolve_api_key_from_env().expect("no OPENAI_API_KEY");
     let endpoint =
         std::env::var("AZURE_AI_FOUNDRY_ENDPOINT").expect("no AZURE_AI_FOUNDRY_ENDPOINT");
     let api_key = std::env::var("AZURE_AI_FOUNDRY_API_KEY").expect("no AZURE_AI_FOUNDRY_API_KEY");

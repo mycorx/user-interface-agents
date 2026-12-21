@@ -34,6 +34,8 @@ EXTRA_PATHS = (
     "NOTICE.txt",
     "LICENSES/**",
     "uia.example.toml",
+    "e2e/**",
+    "playwright.config.ts",
 )
 
 

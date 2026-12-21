@@ -125,6 +125,53 @@ class BodyTests(unittest.TestCase):
         self.assertEqual(prbody.release_note(body), "line one line two")
 
 
+class TitleTests(unittest.TestCase):
+    def test_conventional_titles_pass(self):
+        for t in ("feat: add a thing", "fix(hud): keep the wave live", "chore(deps)!: drop x",
+                  "docs: explain y", "ci: pin z", "refactor(app): split main"):
+            self.assertEqual(prbody.check_title(t), [], t)
+
+    def test_plain_titles_are_rejected_with_the_fix_named(self):
+        for t in ("Switch audio devices live (#38)", "fix add a thing", "Fix: capital type",
+                  "feat:no space", "feat: ", "", "wip: nope"):
+            errors = prbody.check_title(t)
+            self.assertEqual(len(errors), 1, t)
+            self.assertIn("feat:", errors[0])  # says what to write instead
+
+
+class CheckPrTitleTests(unittest.TestCase):
+    def setUp(self):
+        self.registry = load_registry_from(make_repo())
+
+    def run_check(self, **over):
+        args = dict(
+            registry=self.registry, labels=["semver:uia-app:patch"], changed_files=CODE,
+            author="alice", body=GOOD_BODY, base_versions={"uia-app": "0.1.1"},
+            head_versions={"uia-app": "0.1.2"}, sync_errors=[],
+        )
+        args.update(over)
+        return checks.check_pr(**args)
+
+    def test_no_title_given_skips_the_check(self):
+        self.assertEqual(self.run_check(), [])
+
+    def test_a_bad_title_fails_a_human_pr(self):
+        errors = self.run_check(title="Update things")
+        self.assertEqual(len(errors), 1)
+        self.assertIn("Conventional", errors[0])
+
+    def test_a_good_title_passes(self):
+        self.assertEqual(self.run_check(title="fix(core): tune barge-in"), [])
+
+    def test_the_known_dependency_bots_are_exempt(self):
+        for bot in ("renovate[bot]", "aikido-autofix[bot]"):
+            self.assertEqual(self.run_check(author=bot, title="Update dependency vite"), [], bot)
+
+    def test_an_unlisted_bot_is_not_exempt(self):
+        errors = self.run_check(author="some-new-app[bot]", title="Update dependency vite")
+        self.assertTrue(any("Conventional" in e for e in errors))
+
+
 class CheckPrTests(unittest.TestCase):
     def setUp(self):
         self.registry = load_registry_from(make_repo())

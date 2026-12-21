@@ -936,7 +936,7 @@ Zlib OR MIT OR Apache-2.0
 npm packages
 ============
 
-69 packages, grouped by declared SPDX license expression.
+72 packages, grouped by declared SPDX license expression.
 
 MIT
 ---
@@ -995,10 +995,13 @@ MIT
 Apache-2.0
 ----------
 
+  @playwright/test                  1.66.1
   @typescript/typescript-linux-x64  7.1.2
   aria-query                        5.3.1
   axobject-query                    4.1.0
   detect-libc                       2.1.2
+  playwright                        1.66.1
+  playwright-core                   1.66.1
   typescript                        7.1.2
 
 Apache-2.0 OR MIT

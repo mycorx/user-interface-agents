@@ -13,10 +13,8 @@ uia-core = { path = "../uia-core" }
 # and ephemeral-secret response shape as OpenAI's own (Microsoft's own
 # migration guide: "GA protocol and message format are only supported in the
 # SDKs provided by OpenAI") - only the connection URLs and the credential-mint
-# auth header differ. Reusing `uia_openai::protocol`/`creds::parse_client_secret`
-# here avoids a second copy of that event-parsing state machine that would
-# have to be kept in lockstep by hand.
-uia-openai = { path = "../uia-openai" }
+# auth header differ. `uia-realtime` holds the one parser both engines use.
+uia-realtime = { path = "../uia-realtime" }
 # `default-features = false` drops the `cpal-io` feature: this crate imports
 # only `uia_audio::codec::OpusCodec` and never opens a device, same as
 # `uia-openai`.

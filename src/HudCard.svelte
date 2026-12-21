@@ -48,7 +48,7 @@
   // S2's note: call get_capture_enabled on mount rather than assuming the
   // default — the webview reloads, the session does not.
   // Starts false to match the backend, which deliberately starts muted (see
-  // `main.rs`'s `set_capture_enabled(false)`). `get_capture_enabled` below
+  // `commands/session.rs`'s `set_capture_enabled`). `get_capture_enabled` below
   // is still the authority; this is only what renders until it resolves, and
   // as `true` it flashed "Listening" for a frame against a muted session.
   let captureEnabled = $state(false);

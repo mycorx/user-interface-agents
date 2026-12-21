@@ -3,8 +3,6 @@
 
 //! OpenAI Realtime `S2sEngine` over native WebRTC.
 
-pub mod creds;
 pub mod engine;
 
 pub use engine::{DEFAULT_MODEL, OpenAiEngine};
-pub mod protocol;

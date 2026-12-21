@@ -40,8 +40,8 @@ use webrtc::peer_connection::{
     RTCSessionDescription, Registry, register_default_interceptors,
 };
 
-use crate::creds::{mint_client_secret, resolve_api_key_from_env};
-use crate::protocol::{
+use uia_realtime::creds::{mint_client_secret, resolve_api_key_from_env};
+use uia_realtime::protocol::{
     HandshakeCapability, ToolNames, memory_item_events, parse_server_event, session_update,
     text_turn_event,
 };

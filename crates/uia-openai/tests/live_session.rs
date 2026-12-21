@@ -172,7 +172,7 @@ async fn a_live_session_hears_real_audio_and_speaks_back() {
     // A round trip through our own codec proves portability, not
     // interoperability — this is what proves OpenAI's decoder accepts what
     // `uia-audio` produces, and that our decoder accepts what theirs sends.
-    let api_key = uia_openai::creds::resolve_api_key_from_env().expect("no key");
+    let api_key = uia_realtime::creds::resolve_api_key_from_env().expect("no key");
     let speech = synthesize_speech(&api_key, "Hello. What is two plus two? Answer briefly.").await;
     println!(
         "--- fixture: {} samples of speech ({} ms)",

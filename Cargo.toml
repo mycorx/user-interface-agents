@@ -8,6 +8,7 @@ members = [
     "crates/uia-nova",
     "crates/uia-foundry",
     "crates/uia-engine-contract",
+    "crates/uia-realtime",
     "crates/uia-app",
 ]
 # Phase 0 spikes are throwaway probes that need network and provider credentials.

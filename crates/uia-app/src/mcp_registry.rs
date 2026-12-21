@@ -724,7 +724,7 @@ impl McpRegistry {
 
     /// Drops the record only. Deleting the extracted files is the caller's
     /// job, because it is the caller that knows the local servers directory —
-    /// see `main.rs`'s `remove_mcp_local_server`.
+    /// see `commands/mcp_local.rs`'s `remove_mcp_local_server`.
     pub fn remove_local_server(&mut self, name: &str) -> Result<(), RegistryError> {
         let before = self.local_servers.len();
         self.local_servers.retain(|p| p.name != name);
@@ -894,7 +894,7 @@ pub fn remote_entry_from(
 /// stall rather than fail — and a Settings dialog must never hang on a URL
 /// the user mistyped. Also the timeout for the OAuth connect *legs* (the two
 /// machine-to-machine HTTP round trips), NOT for the human's time in the
-/// browser — see `main.rs`'s `OAUTH_BROWSER_TIMEOUT` for that one.
+/// browser — see `commands/mcp_remote.rs`'s `OAUTH_BROWSER_TIMEOUT` for that one.
 const PREVIEW_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// How long `preview_remote` waits for the post-401 OAuth discovery leg —
@@ -1044,7 +1044,7 @@ impl PendingOAuthSessions {
     /// round trip, returning `true` the first time (the caller should spawn
     /// one) and `false` on every later call for the same state — a repeated
     /// "check again" click that `existing_for` resumed rather than replaced.
-    /// `main.rs`'s `complete_oauth_sign_in` is the only caller.
+    /// `commands/mcp_remote.rs`'s `complete_oauth_sign_in` is the only caller.
     pub fn should_spawn_task(&self, state: &str) -> bool {
         self.0
             .lock()

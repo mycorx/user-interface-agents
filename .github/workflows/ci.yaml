@@ -50,6 +50,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
       - run: sudo apt-get update && sudo apt-get install -y libasound2-dev libpipewire-0.3-dev clang libclang-dev pkg-config
       - run: ./scripts/check-core-deps.sh
+      - run: ./scripts/check-adapter-deps.sh
       - run: ./scripts/check-webrtc-lockfile-pins.sh
       - run: ./scripts/check-ipc-event-names.sh
       - run: ./scripts/check-copyright-headers.sh
@@ -84,6 +85,33 @@ jobs:
       # `cargo metadata` resolves the dependency graph without compiling, so
       # this job needs no system libraries and stays off the critical path.
       - run: ./scripts/gen-notice.sh --check
+
+  # The Svelte UI has no other runtime test: svelte-check only proves it
+  # type-checks. These run the built pages in Chromium with Tauri's IPC mocked,
+  # so they cover the UI and not the Rust backend or the real WebView.
+  ui-e2e:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
+      # `--with-deps` runs `apt-get update`, which aborts if any source is
+      # unreachable; the runner image's Microsoft repo answered 403 and failed the
+      # job. Nothing here needs it, so drop it first.
+      - run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
+      # The headless shell is the smallest Chromium build and all these tests need.
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm run test:e2e
 
   # `desktop` is off by default (see uia-app/Cargo.toml) because tauri needs
   # GTK3 + WebKit2GTK-4.1 dev headers. The consequence was that `[[bin]] uia`
@@ -237,7 +265,7 @@ jobs:
   # The single required check. A job skipped by `changes` passes; one that failed
   # or was cancelled fails this, so branch protection only needs to name `ci-ok`.
   ci-ok:
-    needs: [changes, test-ubuntu, notice, desktop-build, aec-feature, test-windows, test-macos]
+    needs: [changes, test-ubuntu, notice, ui-e2e, desktop-build, aec-feature, test-windows, test-macos]
     if: always()
     runs-on: ubuntu-latest
     steps:
