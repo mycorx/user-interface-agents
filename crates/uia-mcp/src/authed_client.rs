@@ -16,8 +16,10 @@ use std::sync::Arc;
 
 use http::{HeaderName, HeaderValue};
 use rmcp::model::ClientJsonRpcMessage;
+use rmcp::transport::common::client_side_sse::BoxedSseResponse;
 use rmcp::transport::streamable_http_client::{
     StreamableHttpClient, StreamableHttpError, StreamableHttpPostResponse,
+    StreamableHttpResponseLimits,
 };
 
 use crate::token::TokenProvider;
@@ -77,7 +79,7 @@ impl<C: StreamableHttpClient> AuthedHttpClient<C> {
 impl<C: StreamableHttpClient> StreamableHttpClient for AuthedHttpClient<C> {
     type Error = C::Error;
 
-    // These five are written as plain `fn`s returning `async move` blocks, not as
+    // These are written as plain `fn`s returning `async move` blocks, not as
     // `async fn`s, and each clones `self.inner`/`self.provider` into owned locals
     // *before* building that block. See `resolve_auth_header`'s doc comment for
     // why: an `async fn` trait method captures `&self` in its hidden future type
@@ -177,6 +179,55 @@ impl<C: StreamableHttpClient> StreamableHttpClient for AuthedHttpClient<C> {
         }
     }
 
+    // rmcp's default for this method forwards only `max_sse_event_size`, so
+    // without this override the JSON and error-body limits never reach the inner
+    // client, which is the one that enforces them.
+    fn post_message_with_response_limits(
+        &self,
+        uri: Arc<str>,
+        message: ClientJsonRpcMessage,
+        session_id: Option<Arc<str>>,
+        auth_header: Option<String>,
+        custom_headers: HashMap<HeaderName, HeaderValue>,
+        limits: StreamableHttpResponseLimits,
+    ) -> impl Future<Output = Result<StreamableHttpPostResponse, StreamableHttpError<Self::Error>>>
+    + Send
+    + '_ {
+        let inner = self.inner.clone();
+        let provider = self.provider.clone();
+        async move {
+            let auth = Self::resolve_auth_header(provider.clone(), auth_header.clone()).await?;
+            // See `post_message` above for why this retries exactly once.
+            let first = inner
+                .post_message_with_response_limits(
+                    uri.clone(),
+                    message.clone(),
+                    session_id.clone(),
+                    auth,
+                    custom_headers.clone(),
+                    limits,
+                )
+                .await;
+            match first {
+                Err(StreamableHttpError::AuthRequired(ref e)) => {
+                    provider.invalidate(Some(&e.www_authenticate_header)).await;
+                    let auth = Self::resolve_auth_header(provider, auth_header).await?;
+                    inner
+                        .post_message_with_response_limits(
+                            uri,
+                            message,
+                            session_id,
+                            auth,
+                            custom_headers,
+                            limits,
+                        )
+                        .await
+                }
+                other => other,
+            }
+        }
+    }
+
     fn delete_session(
         &self,
         uri: Arc<str>,
@@ -186,7 +237,7 @@ impl<C: StreamableHttpClient> StreamableHttpClient for AuthedHttpClient<C> {
     ) -> impl Future<Output = Result<(), StreamableHttpError<Self::Error>>> + Send + '_ {
         let inner = self.inner.clone();
         let provider = self.provider.clone();
-        // Deliberately NOT retried on a 401, unlike the other four methods. This
+        // Deliberately NOT retried on a 401, unlike the other methods. This
         // is teardown: its whole point is to end the session, and resurrecting
         // one by invalidating + re-authorizing + retrying on the way out would
         // work against the caller's intent. A rejected delete is simply reported.
@@ -205,13 +256,8 @@ impl<C: StreamableHttpClient> StreamableHttpClient for AuthedHttpClient<C> {
         last_event_id: Option<String>,
         auth_header: Option<String>,
         custom_headers: HashMap<HeaderName, HeaderValue>,
-    ) -> impl Future<
-        Output = Result<
-            futures::stream::BoxStream<'static, Result<sse_stream::Sse, sse_stream::Error>>,
-            StreamableHttpError<Self::Error>,
-        >,
-    > + Send
-    + '_ {
+    ) -> impl Future<Output = Result<BoxedSseResponse, StreamableHttpError<Self::Error>>> + Send + '_
+    {
         let inner = self.inner.clone();
         let provider = self.provider.clone();
         async move {
@@ -247,13 +293,8 @@ impl<C: StreamableHttpClient> StreamableHttpClient for AuthedHttpClient<C> {
         auth_header: Option<String>,
         custom_headers: HashMap<HeaderName, HeaderValue>,
         max_sse_event_size: usize,
-    ) -> impl Future<
-        Output = Result<
-            futures::stream::BoxStream<'static, Result<sse_stream::Sse, sse_stream::Error>>,
-            StreamableHttpError<Self::Error>,
-        >,
-    > + Send
-    + '_ {
+    ) -> impl Future<Output = Result<BoxedSseResponse, StreamableHttpError<Self::Error>>> + Send + '_
+    {
         let inner = self.inner.clone();
         let provider = self.provider.clone();
         async move {
@@ -314,6 +355,7 @@ mod tests {
     struct SpyClient {
         seen: Arc<Mutex<Vec<Option<String>>>>,
         calls: Arc<Mutex<Vec<&'static str>>>,
+        limits: Arc<Mutex<Vec<StreamableHttpResponseLimits>>>,
     }
 
     #[derive(Debug, thiserror::Error)]
@@ -359,6 +401,27 @@ mod tests {
             Err(StreamableHttpError::Client(SpyError))
         }
 
+        async fn post_message_with_response_limits(
+            &self,
+            _uri: Arc<str>,
+            _message: rmcp::model::ClientJsonRpcMessage,
+            _session_id: Option<Arc<str>>,
+            auth_header: Option<String>,
+            _custom_headers: std::collections::HashMap<http::HeaderName, http::HeaderValue>,
+            limits: StreamableHttpResponseLimits,
+        ) -> Result<
+            rmcp::transport::streamable_http_client::StreamableHttpPostResponse,
+            StreamableHttpError<Self::Error>,
+        > {
+            self.calls
+                .lock()
+                .unwrap()
+                .push("post_message_with_response_limits");
+            self.limits.lock().unwrap().push(limits);
+            self.seen.lock().unwrap().push(auth_header);
+            Err(StreamableHttpError::Client(SpyError))
+        }
+
         async fn delete_session(
             &self,
             _uri: Arc<str>,
@@ -378,10 +441,7 @@ mod tests {
             _last_event_id: Option<String>,
             auth_header: Option<String>,
             _custom_headers: std::collections::HashMap<http::HeaderName, http::HeaderValue>,
-        ) -> Result<
-            futures::stream::BoxStream<'static, Result<sse_stream::Sse, sse_stream::Error>>,
-            StreamableHttpError<Self::Error>,
-        > {
+        ) -> Result<BoxedSseResponse, StreamableHttpError<Self::Error>> {
             self.calls.lock().unwrap().push("get_stream");
             self.seen.lock().unwrap().push(auth_header);
             Err(StreamableHttpError::Client(SpyError))
@@ -395,10 +455,7 @@ mod tests {
             auth_header: Option<String>,
             _custom_headers: std::collections::HashMap<http::HeaderName, http::HeaderValue>,
             _max_sse_event_size: usize,
-        ) -> Result<
-            futures::stream::BoxStream<'static, Result<sse_stream::Sse, sse_stream::Error>>,
-            StreamableHttpError<Self::Error>,
-        > {
+        ) -> Result<BoxedSseResponse, StreamableHttpError<Self::Error>> {
             self.calls
                 .lock()
                 .unwrap()
@@ -464,6 +521,49 @@ mod tests {
             seen,
             vec![Some("token-0".to_string()), Some("token-1".to_string())],
             "the token was captured once instead of being re-read per request"
+        );
+    }
+
+    /// rmcp's default `post_message_with_response_limits` forwards only the SSE
+    /// event limit, so a wrapper that does not override it silently drops the JSON
+    /// and error-body limits before the inner client (which enforces them) sees them.
+    #[tokio::test]
+    async fn response_limits_reach_the_inner_client_intact() {
+        let spy = SpyClient::default();
+        let client = AuthedHttpClient::new(
+            spy.clone(),
+            Arc::new(Rotating {
+                n: Default::default(),
+            }),
+        );
+        let mut limits = StreamableHttpResponseLimits::default();
+        limits.max_sse_event_size = 1;
+        limits.max_json_response_size = 2;
+        limits.max_error_response_size = 3;
+
+        let _ = client
+            .post_message_with_response_limits(uri(), ping(), None, None, empty_headers(), limits)
+            .await;
+
+        assert_eq!(
+            spy.calls.lock().unwrap().clone(),
+            vec!["post_message_with_response_limits"],
+            "the wrapper downgraded the call to a method that cannot carry all the limits"
+        );
+        let got = spy.limits.lock().unwrap().clone();
+        assert_eq!(got.len(), 1);
+        assert_eq!(
+            (
+                got[0].max_sse_event_size,
+                got[0].max_json_response_size,
+                got[0].max_error_response_size
+            ),
+            (1, 2, 3)
+        );
+        assert_eq!(
+            spy.seen.lock().unwrap().clone(),
+            vec![Some("token-0".to_string())],
+            "the provider's token must still replace the caller's header"
         );
     }
 
@@ -580,10 +680,7 @@ mod tests {
             _last_event_id: Option<String>,
             _auth_header: Option<String>,
             _custom_headers: std::collections::HashMap<http::HeaderName, http::HeaderValue>,
-        ) -> Result<
-            futures::stream::BoxStream<'static, Result<sse_stream::Sse, sse_stream::Error>>,
-            StreamableHttpError<Self::Error>,
-        > {
+        ) -> Result<BoxedSseResponse, StreamableHttpError<Self::Error>> {
             panic!("SequencedClient does not script get_stream; not exercised by these tests")
         }
     }
