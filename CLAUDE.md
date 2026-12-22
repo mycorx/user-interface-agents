@@ -2,7 +2,7 @@
 
 How to write code in this repository: a Rust workspace (edition 2024) behind a Tauri 2 + Svelte 5 desktop app, managed with pnpm. The [README](README.md) has the product overview, [CONTRIBUTING.md](CONTRIBUTING.md) the licence and CLA rules, and [docs/RELEASE.md](docs/RELEASE.md) the release process; this file is the short, mandatory version. It follows the conventions of the sibling `hive` and `mycorx-site` repos.
 
-@AGENTS.md
+This file is the single source of agent instructions. `AGENTS.md` only points here, so contributors using other tools get the same rules.
 
 ## Test-driven development (TDD)
 
@@ -51,7 +51,10 @@ A WSL2 sandbox has no audio device or display. Say so when a change to audio, th
 
 - Commit and push as `exp4bra1n` (never a personal address), using Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`). Work on a branch in an isolated git worktree under `.worktrees/` and open a PR; don't commit straight to `main`. Never push to `main`.
 - Use the `gh` CLI for GitHub operations, not the GitHub MCP server.
-- PR descriptions follow `.github/pull_request_template.md` and stay short. The `## Summary`, `## Release note` and `## Testing` headings are enforced by `release-check`; each PR also needs exactly one `semver:uia-app:*` label (see AGENTS.md).
+- PR descriptions follow `.github/pull_request_template.md` and stay short. Keep its headings exactly: `## Summary`, `## Release note` and `## Testing` are enforced by `release-check`, which fails if any is empty. Write `N/A` under Release note only when the label is `none`.
+- Start the PR title with a Conventional Commit type (`feat:`, `fix(hud):`, `docs:`, `chore(deps):`). A squash merge uses it as the commit message, and `release-check` fails without it. Renovate and Aikido's autofix are exempt.
+- Add exactly one `semver:uia-app:<patch|minor|major|none>` label. `none` is only valid when no app code changed (see `.github/release-components.json`).
+- Never edit `version.json` or the version in `tauri.conf.json`, `Cargo.toml` or `Cargo.lock` by hand. The release bot syncs them; to do it locally run `python3 scripts/release bump --help`. The release process and setup are in `docs/RELEASE.md`.
 - Specs and plans live under `docs/superpowers/` and are written only when asked.
 - Prefer the `.yaml` extension over `.yml` where the tool supports it (GitHub `ISSUE_TEMPLATE` forms are the exception).
 
