@@ -22,7 +22,7 @@ This file is the single source of agent instructions. `AGENTS.md` only points he
 
 - Use the latest stable release of every crate, npm package, tool and GitHub Action. Check the registry before adding or touching one; never pin from memory, never beta, RC or preview. Renovate runs here, so keep its PRs flowing.
 - Never use a deprecated API. Treat deprecation warnings (rustc, clippy, Svelte, Vite, TypeScript) as defects.
-- Use `pnpm`, never `npm` or `npx`. The version is pinned once in `packageManager` in `package.json`. CI installs with `pnpm install --frozen-lockfile`, so commit `pnpm-lock.yaml` with any dependency change.
+- Use `pnpm`, never `npm` or `npx`. The version is pinned once in `packageManager` in `package.json`. Node is Node 26, set in `.node-version` (CI reads it with `setup-node`) and `engines` in `package.json`; `scripts/build-macos-package.sh` downloads its own pinned 26.x, so move it along with the others. CI installs with `pnpm install --frozen-lockfile`, so commit `pnpm-lock.yaml` with any dependency change.
 - A change to `Cargo.toml`, `Cargo.lock` or `package.json` regenerates `NOTICE.txt` in the same PR (`./scripts/gen-notice.sh`). See CONTRIBUTING.md for the merge rules.
 - Every `.rs` and `.ts` file carries the two-line MycorX copyright header; `./scripts/check-copyright-headers.sh --fix` adds it.
 
