@@ -41,12 +41,15 @@ fi
 set -euo pipefail
 
 # ---- Pins: bump here ---------------------------------------------------------
-NODE_VERSION="24.21.0"                       # CI uses Node 24
-NODE_SHA256_ARM64="bed7eea5325e1108f32ce5228ddd6a5f0f08a499ee42aa7442aea583702f6057"
-NODE_SHA256_X64="1462cb3b3046b815cf8ea436d3da450ec1a9f11dac7e5a46b0ada5305d7e8097"
+NODE_VERSION="26.15.1"                       # same major as .node-version, which CI reads
+NODE_SHA256_ARM64="61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"
+NODE_SHA256_X64="e03baed9ebdf74d98987bff133984d3546458ace517fe6669c6e995ff0c61a32"
+COREPACK_VERSION="0.37.0"                    # Node 25+ no longer bundles Corepack
 PYTHON_VERSION="3.14"                        # gen-notice needs tomllib (3.11+); scripts/release is 3.9 + stdlib only
 RUST_CHANNEL="stable"                        # CI uses dtolnay/rust-toolchain@stable
 # pnpm is not pinned here: Corepack reads `packageManager` from package.json.
+# Bump NODE_VERSION to the latest 26.x with its checksums from
+# https://nodejs.org/dist/v<version>/SHASUMS256.txt (darwin-arm64 and darwin-x64).
 # ------------------------------------------------------------------------------
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -97,7 +100,7 @@ export UV_PYTHON_PREFERENCE=only-managed
 export UV_CACHE_DIR="$TOOL/uv-cache"
 export npm_config_store_dir="$TOOL/pnpm-store"   # pnpm's package store; default is under ~/Library
 export PNPM_HOME="$TOOL/pnpm-home"
-export NODE_USE_ENV_PROXY=1                  # Node 24 ignores HTTP(S)_PROXY otherwise (corporate/CI proxies)
+export NODE_USE_ENV_PROXY=1                  # Node ignores HTTP(S)_PROXY otherwise (corporate/CI proxies)
 export CI=true                               # keeps pnpm and tauri non-interactive
 NODE_DIR="$TOOL/node-v$NODE_VERSION"
 export PATH="$TOOL/bin:$TOOL/venv/bin:$NODE_DIR/bin:$CARGO_HOME/bin:$PATH"
@@ -160,8 +163,11 @@ ensure_node() {
     mv "$tmp/node-v$NODE_VERSION-darwin-$arch" "$NODE_DIR"
     rm -rf "$tmp"
   fi
-  # Corepack ships inside Node and resolves the pnpm version from package.json.
+  # Node no longer bundles Corepack, so install it with the bundled npm. Corepack then
+  # resolves the pnpm version from package.json.
   mkdir -p "$TOOL/bin"
+  npm install --global --prefix "$TOOL" "corepack@$COREPACK_VERSION" >/dev/null \
+    || die "could not install Corepack (check network access to registry.npmjs.org)"
   corepack enable --install-directory "$TOOL/bin" pnpm
   # Resolved into variables first: a failure inside $(...) in an argument list
   # does not trip `set -e`, and pnpm failing to download must stop the run.

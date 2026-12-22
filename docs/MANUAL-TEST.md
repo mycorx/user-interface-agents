@@ -27,7 +27,8 @@ optional; skipping any step fails the first `cargo build`, not `pnpm install`.
 3. Confirm **WebView2** is present (Settings → Apps → search "WebView2
    Runtime"). It ships with Windows 10/11 by default; if missing, install the
    [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
-4. Install [Node.js](https://nodejs.org) (LTS) if not already present.
+4. Install [Node.js](https://nodejs.org) 26 (the version in `.node-version`) if not
+   already present.
 5. Verify the toolchain before touching this repo:
    ```powershell
    rustc --version
@@ -47,11 +48,13 @@ backend, so the toolchain must be in place before `pnpm install`.
    ```
 2. Install Rust via [rustup](https://rustup.rs). The default toolchain for
    the host (`aarch64-apple-darwin` on Apple silicon) is the right one.
-3. Install [Node.js](https://nodejs.org) (LTS) if not already present.
+3. Install [Node.js](https://nodejs.org) 26 (the version in `.node-version`) if not
+   already present.
    WKWebView ships with macOS, so there is no WebView step.
-4. Make `pnpm` available. Node ships `corepack`, which runs the exact pnpm
-   version pinned in `package.json`:
+4. Make `pnpm` available. Node 25 and later no longer bundle `corepack`; install it
+   once, and it runs the exact pnpm version pinned in `package.json`:
    ```sh
+   npm install --global corepack
    corepack enable    # or prefix each pnpm command with `corepack`
    ```
 5. Verify the toolchain before touching this repo:
