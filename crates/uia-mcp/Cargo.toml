@@ -18,10 +18,6 @@ rmcp = { version = "3.16.0", features = ["client", "auth", "transport-child-proc
 zip = { version = "9.10.0", default-features = false, features = ["deflate"] }
 http = "1.6.0"
 futures = "0.3.34"
-# Must be the version `rmcp` itself uses: its streamable-HTTP client trait
-# names `sse_stream::Sse` and `sse_stream::Error` in its signatures, so a newer
-# `sse-stream` here is a different, incompatible type. Move it with `rmcp`.
-sse-stream = "0.2.6"
 # `rustls` here is also the SOLE source of reqwest 0.13's TLS backend: rmcp's
 # `transport-streamable-http-client-reqwest` feature enables only reqwest's
 # internal `__reqwest` marker, not a TLS backend
